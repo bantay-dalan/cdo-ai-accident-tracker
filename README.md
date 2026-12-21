@@ -43,9 +43,9 @@ cdo-ai-accident-tracker/
 
 | Role | Member | Brief |
 | --- | --- | --- |
-| Frontend | _(name)_ | [docs/roles/frontend.md](docs/roles/frontend.md) |
-| Backend + API | _(name)_ | [docs/roles/backend-api.md](docs/roles/backend-api.md) |
-| AI integration | Ced Bentuzal | [docs/roles/ai-integration.md](docs/roles/ai-integration.md) |
+| Frontend | [@Sidnaur](https://github.com/Sidnaur) | [docs/roles/frontend.md](docs/roles/frontend.md) |
+| Backend + API | [@Aarongel205](https://github.com/Aarongel205) | [docs/roles/backend-api.md](docs/roles/backend-api.md) |
+| AI integration | [@CedBentuzal](https://github.com/CedBentuzal) | [docs/roles/ai-integration.md](docs/roles/ai-integration.md) |
 
 ## How we work
 
