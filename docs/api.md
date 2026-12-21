@@ -1,6 +1,8 @@
 # CDO Accident Tracker — Project Overview & API Contract
 
-> **How to use this file:** this is the shared file for the whole team (`docs/api.md`). Give it to your AI assistant together with your role file (in `docs/roles/`). It is also the official API contract.
+> **How to use this file:** this is the shared file for the whole team. Give it to your AI assistant together with your role guide in `docs/roles/`. It is the official API contract, already agreed by the team.
+>
+> Related files: [GitHub guide](github-guide.md) · Role guides: [frontend](roles/frontend.md) · [backend](roles/backend-api.md) · [AI integration](roles/ai-integration.md)
 
 ## 1. What we are building
 
@@ -14,9 +16,9 @@ A simple website that tracks **road accidents around Cagayan de Oro City (CDO)**
 
 | Role | Owns | Folder |
 | --- | --- | --- |
-| Frontend | Everything the user sees: map, report form, list, details page | `frontend/` |
-| Backend + API | API routes, database, rules, calling the AI service | `backend/` |
-| AI integration | AI service: reading reports, finding locations, testing accuracy | `ai-service/` |
+| Frontend ([@Sidnaur](https://github.com/Sidnaur)) | Everything the user sees: map, report form, list, details page | `frontend/` |
+| Backend + API ([@Aarongel205](https://github.com/Aarongel205)) | API routes, database, rules, calling the AI service | `backend/` |
+| AI integration ([@CedBentuzal](https://github.com/CedBentuzal)) | AI service: reading reports, finding locations, testing accuracy | `ai-service/` |
 
 ## 3. Tech stack
 
@@ -58,7 +60,7 @@ A simple website that tracks **road accidents around Cagayan de Oro City (CDO)**
 
 ## 6. API contract (the agreement everyone follows)
 
-> **Rule:** never change these shapes or names on your own. If something must change, update this file and tell the team first.
+> **Rule:** the team has agreed on this contract. Never change these shapes or names on your own. If something must change, discuss it with the team first, then update this file in a Pull Request.
 
 ### 6.1 The Accident object
 
@@ -173,13 +175,13 @@ Response `200`:
 
 ## 7. How we work together
 
-- **Agree on this contract first.** After that, everyone builds **at the same time**:
+- The contract is agreed, so everyone builds **at the same time**:
   - Frontend uses a fake `accidents.json` in the exact Accident shape.
   - Backend uses a fake AI function that returns the exact `/classify` shape.
   - AI integration tests `/classify` alone with sample reports.
 - **One repo** with `frontend/`, `backend/`, `ai-service/`, `docs/api.md`.
-- **Tasks** are GitHub Issues on a GitHub Projects board (To do → In progress → Done).
-- **One branch per task** (`feature/...`, `fix/...`, `ai/...`), then a **Pull Request**, and **one teammate reviews** before merging. Nobody pushes directly to `main`.
+- **Tasks** are GitHub Issues on the [Bantay Dalan tasks](https://github.com/orgs/bantay-dalan/projects) board. Frontend = #1–10, backend = #11–20, AI = #21–30.
+- **One branch per task** (`feature/...`, `fix/...`, `ai/...`), then a **Pull Request** with `Fixes #<number>`, then **Enable auto-merge**. It merges when **one teammate approves**. Nobody pushes directly to `main`.
 - **Pull `main` often.**
 - **Check-ins:** 15 minutes, 2–3 times a week: what I did, what's next, what's blocking me.
 - **Integration day:** once a week, run everything together and fix what doesn't connect.
@@ -189,7 +191,7 @@ Response `200`:
 
 | When | Goal |
 | --- | --- |
-| End of week 1 | Contract agreed, repo set up, tasks on the board |
+| End of week 1 | Repo, task board and contract ready (done) |
 | End of week 2 | Each part works alone, with fake data |
 | End of week 3 | All parts connected: report → AI → map |
 | Week 4+ | AI improvements, testing, README, demo |

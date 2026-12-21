@@ -52,7 +52,8 @@ cdo-ai-accident-tracker/
 ├── ai-service/        FastAPI service: /classify, locations, evaluation
 └── docs/
     ├── api.md         API contract (everyone follows this)
-    └── roles/         brief for each role (also good context for AI assistants)
+    ├── github-guide.md  how we use GitHub, step by step (start here if you're new)
+    └── roles/         step-by-step guide for each role (feed it to your AI assistant)
 ```
 
 ## Team
@@ -79,7 +80,7 @@ Each part has a `.env.example`. Copy it to `.env` and fill in your own values. N
 
 ## How we work
 
-1. **Read [docs/api.md](docs/api.md) first.** Never change the contract without telling the team.
+1. **New to GitHub? Read [docs/github-guide.md](docs/github-guide.md) first.** Then read [docs/api.md](docs/api.md) and your role guide. Never change the contract without telling the team.
 2. **Pick an Issue** from the [task board](https://github.com/orgs/bantay-dalan/projects) and assign it to yourself.
 3. **Make a branch** from the latest `main`:
    ```bash
@@ -97,7 +98,7 @@ Rules: no direct pushes to `main`, no API keys in code, and pull `main` often.
 
 | When | Goal |
 | --- | --- |
-| Week 1 | Contract agreed, repo and task board set up |
+| Week 1 | Contract agreed, repo and task board set up ✅ |
 | Week 2 | Each part works on its own, with fake data |
 | Week 3 | All parts connected: report → AI → map |
 | Week 4+ | AI improvements, testing, deployment, demo |
