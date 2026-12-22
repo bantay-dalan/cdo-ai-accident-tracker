@@ -15,6 +15,10 @@ uvicorn app.main:app --reload --port 8000
 
 Docs page: http://localhost:8000/docs
 
+`/classify` returns a fixed fake answer for now (`"model": "fake"`), in the exact contract shape.
+
+Run the tests: `pytest`
+
 ## Evaluation results
 
 | Version | Type | Severity | Vehicles | Place | Avg latency |
