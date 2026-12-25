@@ -15,7 +15,7 @@ uvicorn app.main:app --reload --port 8000
 
 Docs page: http://localhost:8000/docs
 
-`/classify` returns a fixed fake answer for now (`"model": "fake"`), in the exact contract shape.
+`/classify` sends the report to Gemini and returns the answer in the exact contract shape. `lat` and `lng` are `null` until the location lookup is added.
 
 Run the tests: `pytest`
 
