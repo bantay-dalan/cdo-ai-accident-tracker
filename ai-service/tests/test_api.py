@@ -9,6 +9,23 @@ client = TestClient(app)
 
 REPORT = "motorcycle hit a jeep near Limketkai, one injured"
 
+# What our pretend Gemini answers.
+GEMINI_ANSWER = {
+    "type": "collision",
+    "vehicles": ["motorcycle", "jeepney"],
+    "severity": "injury",
+    "place_text": "Limketkai",
+    "people_mentioned": True,
+    "llm_confidence": 0.86,
+}
+
+
+@pytest.fixture(autouse=True)
+def fake_gemini(monkeypatch):
+    """Swap in a pretend Gemini, so tests are free and need no key or internet."""
+    monkeypatch.setenv("LLM_MODEL", "test-model")
+    monkeypatch.setattr("app.main.ask_gemini", lambda text: LLMOutput(**GEMINI_ANSWER))
+
 
 def test_health():
     response = client.get("/health")
@@ -28,18 +45,20 @@ def test_health():
 def test_classify_returns_contract_shape(body):
     response = client.post("/classify", json=body)
     assert response.status_code == 200
-    assert response.json() == {
+    data = response.json()
+    # The time changes on every run, so only check that it isn't negative.
+    assert data.pop("latency_ms") >= 0
+    assert data == {
         "type": "collision",
         "vehicles": ["motorcycle", "jeepney"],
         "severity": "injury",
-        "place_name": "Limketkai Center",
-        "lat": 8.4846,
-        "lng": 124.6531,
-        "location_source": "cdo_places",
+        "place_name": "Limketkai",
+        "lat": None,
+        "lng": None,
+        "location_source": "none",
         "confidence": 0.86,
-        "needs_review": False,
-        "model": "fake",
-        "latency_ms": 0,
+        "needs_review": True,
+        "model": "test-model",
     }
 
 
