@@ -24,7 +24,7 @@ GEMINI_ANSWER = {
 def fake_gemini(monkeypatch):
     """Swap in a pretend Gemini, so tests are free and need no key or internet."""
     monkeypatch.setenv("LLM_MODEL", "test-model")
-    monkeypatch.setattr("app.main.ask_gemini", lambda text: LLMOutput(**GEMINI_ANSWER))
+    monkeypatch.setattr("app.classifier.ask_gemini", lambda text: LLMOutput(**GEMINI_ANSWER))
 
 
 def test_health():

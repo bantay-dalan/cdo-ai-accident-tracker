@@ -1,16 +1,21 @@
 """FastAPI app for the Bantay Dalan AI service."""
 
+import logging
 import os
 import time
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from google.genai._interactions import APIError
+from pydantic import ValidationError
 
-from app.classifier import ask_gemini
+from app.classifier import ask_gemini_with_retry
 from app.schemas import ClassifyRequest, ClassifyResponse
 
 # Reads ai-service/.env, where the LLM key and model name go from task #22 on.
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Bantay Dalan AI service")
 
@@ -23,7 +28,15 @@ def health() -> dict[str, str]:
 @app.post("/classify")
 def classify(request: ClassifyRequest) -> ClassifyResponse:
     start = time.perf_counter()
-    answer = ask_gemini(request.text)
+    try:
+        answer = ask_gemini_with_retry(request.text)
+    except (ValidationError, APIError) as error:
+        # Fail clearly instead of making up an answer. The backend then saves
+        # the report as needs_review.
+        logger.error("Gemini failed twice (%s)", type(error).__name__)
+        raise HTTPException(
+            status_code=502, detail="The AI could not read this report. Try again later."
+        ) from error
     latency_ms = round((time.perf_counter() - start) * 1000)
 
     return ClassifyResponse(
