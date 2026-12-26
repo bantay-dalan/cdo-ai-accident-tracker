@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+from google.genai._interactions import APIError
 from pydantic import ValidationError
 
 from app.main import app
@@ -73,6 +74,67 @@ def test_classify_returns_contract_shape(body):
 )
 def test_classify_rejects_bad_requests(body):
     assert client.post("/classify", json=body).status_code == 422
+
+
+def bad_answer():
+    """Gemini answers with a type we don't allow."""
+    return LLMOutput(**(GEMINI_ANSWER | {"type": "crash"}))
+
+
+def gemini_down():
+    raise APIError("Gemini is busy", request=None, body=None)
+
+
+def our_own_bug():
+    raise KeyError("a mistake in our code")
+
+
+def good_answer():
+    return LLMOutput(**GEMINI_ANSWER)
+
+
+@pytest.fixture
+def gemini_tries(monkeypatch):
+    """Choose what each call to Gemini does, and count the calls."""
+
+    def set_tries(*tries):
+        calls = []
+
+        def fake(text):
+            calls.append(text)
+            return tries[len(calls) - 1]()
+
+        monkeypatch.setattr("app.classifier.ask_gemini", fake)
+        return calls
+
+    return set_tries
+
+
+@pytest.mark.parametrize("first_try", [bad_answer, gemini_down])
+def test_classify_retries_once_and_works(gemini_tries, first_try):
+    calls = gemini_tries(first_try, good_answer)
+    response = client.post("/classify", json={"text": REPORT})
+    assert response.status_code == 200
+    assert response.json()["type"] == "collision"
+    assert calls == [REPORT, REPORT]
+
+
+@pytest.mark.parametrize("problem", [bad_answer, gemini_down])
+def test_classify_returns_502_after_two_failures(gemini_tries, problem):
+    # The third try would work, so this also proves we stop after two.
+    calls = gemini_tries(problem, problem, good_answer)
+    response = client.post("/classify", json={"text": REPORT})
+    assert response.status_code == 502
+    # Only a message, no made-up accident data.
+    assert list(response.json()) == ["detail"]
+    assert len(calls) == 2
+
+
+def test_our_own_bugs_are_not_hidden(gemini_tries):
+    calls = gemini_tries(our_own_bug)
+    with pytest.raises(KeyError):
+        client.post("/classify", json={"text": REPORT})
+    assert len(calls) == 1
 
 
 LLM_ANSWER = {
