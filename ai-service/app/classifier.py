@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 from google import genai
+from google.genai import types
 
 from app.schemas import LLMOutput
 
@@ -12,7 +13,14 @@ PROMPT = (Path(__file__).parent / "prompts" / "classify.txt").read_text(encoding
 
 
 def ask_gemini(text: str) -> LLMOutput:
-    client = genai.Client(api_key=os.environ["LLM_API_KEY"])
+    client = genai.Client(
+        api_key=os.environ["LLM_API_KEY"],
+        # 1 attempt = no hidden retries. The library would call Gemini up to 5
+        # times when it is busy, which can take longer than the backend waits.
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(attempts=1)
+        ),
+    )
     interaction = client.interactions.create(
         model=os.environ["LLM_MODEL"],
         # Our rules and the user's report stay separate, because we can't trust
@@ -21,7 +29,7 @@ def ask_gemini(text: str) -> LLMOutput:
         input=text,
         store=False,
         # Seconds. The backend stops waiting after 15, so this leaves room for
-        # the one retry that task #23 adds.
+        # one retry.
         timeout=6,
         # Ask Gemini to answer in the LLMOutput shape.
         response_format={
