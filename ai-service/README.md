@@ -17,6 +17,8 @@ Docs page: http://localhost:8000/docs
 
 `/classify` sends the report to Gemini and returns the answer in the exact contract shape. `lat` and `lng` are `null` until the location lookup is added.
 
+If Gemini is slow, down or gives an answer we don't allow, the service asks one more time. If that fails too, it returns `502` with a short message and no accident data. A bad request returns `422`.
+
 Run the tests: `pytest`
 
 ## Evaluation results
