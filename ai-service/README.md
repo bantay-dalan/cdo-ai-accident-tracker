@@ -21,8 +21,20 @@ If Gemini is slow, down or gives an answer we don't allow, the service asks one 
 
 Run the tests: `pytest`
 
-## Evaluation results
+## Evaluation
 
-| Version | Type | Severity | Vehicles | Place | Avg latency |
-| --- | --- | --- | --- | --- | --- |
-| Baseline | – | – | – | – | – |
+`eval/test_reports.json` has 20 sample reports in English, Bisaya and Taglish with the correct answers. To measure how well `/classify` does on them (about 3 minutes, uses the real Gemini):
+
+```bash
+python -m eval.run_eval
+```
+
+Run it before and after every change to the prompt, the model or the location lookup, and add a row here.
+
+| Version | Type | Severity | Vehicles | Place | Avg latency | Slowest | Cost per report |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline (2026-12-26, `gemini-3.5-flash-lite`) | 100% | 100% | 100% | 75% | 2.5 s | 5.5 s | $0.00037 |
+
+- **Place** needs the official name, such as "Limketkai Center". Gemini only copies what the person typed, so all 5 misses are names like "Limketkai" or "Cogon". The CDO places list should fix these.
+- **Cost** is what the paid tier would charge. We use the free tier, so we pay nothing.
+- 20 reports is a small test and most of them are clearly written, so 100% does not mean Gemini is never wrong. The set will grow to 50+ with harder reports.
