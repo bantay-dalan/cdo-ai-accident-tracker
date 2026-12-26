@@ -1,12 +1,20 @@
 """Sends a report to Gemini and returns a checked answer."""
 
+import logging
 import os
 from pathlib import Path
 
 from google import genai
 from google.genai import types
 
+# The library keeps this error in a private module. If an upgrade moves it, the
+# service fails to start and the tests fail, so we would notice right away.
+from google.genai._interactions import APIError
+from pydantic import ValidationError
+
 from app.schemas import LLMOutput
+
+logger = logging.getLogger(__name__)
 
 # The rules for Gemini, loaded once when the service starts.
 PROMPT = (Path(__file__).parent / "prompts" / "classify.txt").read_text(encoding="utf-8")
@@ -40,3 +48,18 @@ def ask_gemini(text: str) -> LLMOutput:
     )
     # Never trust the AI blindly: this raises an error if a value isn't allowed.
     return LLMOutput.model_validate_json(interaction.output_text)
+
+
+def ask_gemini_with_retry(text: str) -> LLMOutput:
+    """Ask Gemini, and ask once more if the first try fails.
+
+    Only two errors are caught: ValidationError (the answer isn't allowed) and
+    APIError (Gemini is slow, busy or down). A bug in our own code still shows.
+    """
+    try:
+        return ask_gemini(text)
+    except (ValidationError, APIError) as error:
+        # Only the error's name, so the report never ends up in the logs.
+        logger.warning("Gemini failed (%s), trying again", type(error).__name__)
+    # If this second try fails too, the error goes to whoever called us.
+    return ask_gemini(text)
