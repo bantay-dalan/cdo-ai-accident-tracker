@@ -20,6 +20,11 @@ logger = logging.getLogger(__name__)
 PROMPT = (Path(__file__).parent / "prompts" / "classify.txt").read_text(encoding="utf-8")
 
 
+def record_usage(input_tokens: int, output_tokens: int) -> None:
+    """Log how many tokens one call used, because tokens are what Gemini bills."""
+    logger.info("Gemini used %d input and %d output tokens", input_tokens, output_tokens)
+
+
 def ask_gemini(text: str) -> LLMOutput:
     client = genai.Client(
         api_key=os.environ["LLM_API_KEY"],
@@ -46,6 +51,14 @@ def ask_gemini(text: str) -> LLMOutput:
             "schema": LLMOutput.model_json_schema(),
         },
     )
+    # Before the check below, because a bad answer costs money too.
+    usage = interaction.usage
+    if usage:
+        # Gemini bills its thinking as output.
+        record_usage(
+            usage.total_input_tokens or 0,
+            (usage.total_output_tokens or 0) + (usage.total_thought_tokens or 0),
+        )
     # Never trust the AI blindly: this raises an error if a value isn't allowed.
     return LLMOutput.model_validate_json(interaction.output_text)
 
